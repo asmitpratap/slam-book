@@ -1,0 +1,204 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+  <title>Slam Book Form</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Georgia', serif;
+      background: url('https://www.transparenttextures.com/patterns/aged-paper.png');
+      background-color: #fdf6e3;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 30px auto;
+      padding: 20px;
+      background: rgba(255,255,255,0.85);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+
+    h2 {
+      text-align: center;
+      font-family: 'Courier New', cursive;
+    }
+
+    .section {
+      margin-top: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #aaa;
+    }
+
+    .section h3 {
+      margin-bottom: 10px;
+      color: #444;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      margin: 6px 0;
+      border: none;
+      border-bottom: 1px solid #999;
+      background: transparent;
+      font-family: 'Georgia', serif;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-bottom: 2px solid black;
+    }
+
+    canvas {
+      border: 2px dashed #444;
+      width: 100%;
+      height: 150px;
+      background: #fff;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: black;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #333;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>📖 My Slam Book</h2>
+
+<form onsubmit="submitForm(event)">
+
+<!-- 🧾 Basic Info -->
+<div class="section">
+<h3>🧾 Basic Info</h3>
+<input type="text" placeholder="Name" required>
+<select id="country" required><option>Loading countries...</option></select>
+<input type="text" placeholder="City">
+<input type="text" placeholder="Religion">
+</div>
+
+<!-- 🎯 Preferences -->
+<div class="section">
+<h3>🎯 Personal Preferences</h3>
+<input type="text" placeholder="Favourite Food">
+<input type="text" placeholder="Dream Place">
+<input type="text" placeholder="Weird Combo">
+<input type="text" placeholder="Favourite Actor">
+<input type="text" placeholder="Favourite Game">
+<input type="text" placeholder="Favourite Dessert / Pastime">
+</div>
+
+<!-- 🧠 Personality -->
+<div class="section">
+<h3>🧠 Personality / Thinking</h3>
+<textarea placeholder="Role Mantra"></textarea>
+<textarea placeholder="One thing to change in world"></textarea>
+<textarea placeholder="Craziest thing done"></textarea>
+<textarea placeholder="Role Model"></textarea>
+</div>
+
+<!-- 👤 Personal -->
+<div class="section">
+<h3>👤 Personal Details</h3>
+
+<select>
+<option>Gender</option>
+<option>Male</option>
+<option>Female</option>
+</select>
+
+<input type="number" placeholder="Age" min="1" max="100">
+
+</div>
+
+<!-- ✍️ Signature -->
+<div class="section">
+<h3>✍️ Autograph</h3>
+<canvas id="pad"></canvas>
+<button type="button" onclick="clearPad()">Clear Signature</button>
+</div>
+
+<button type="submit">Submit Your Page 📜</button>
+
+</form>
+</div>
+
+<script>
+
+// 🌍 Load all countries
+fetch("https://restcountries.com/v3.1/all")
+.then(res => res.json())
+.then(data => {
+  let select = document.getElementById("country");
+  select.innerHTML = "<option>Select Country</option>";
+
+  data.sort((a, b) => a.name.common.localeCompare(b.name.common));
+
+  data.forEach(c => {
+    let option = document.createElement("option");
+    option.text = c.name.common;
+    select.add(option);
+  });
+});
+
+// ✍️ Signature pad
+let canvas = document.getElementById("pad");
+let ctx = canvas.getContext("2d");
+
+canvas.width = canvas.offsetWidth;
+canvas.height = canvas.offsetHeight;
+
+let drawing = false;
+
+canvas.addEventListener("mousedown", () => drawing = true);
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mousemove", draw);
+
+canvas.addEventListener("touchstart", () => drawing = true);
+canvas.addEventListener("touchend", () => drawing = false);
+canvas.addEventListener("touchmove", draw);
+
+function draw(e) {
+  if (!drawing) return;
+
+  let rect = canvas.getBoundingClientRect();
+  let x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  let y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+  ctx.lineTo(x, y);
+  ctx.stroke();
+}
+
+function clearPad() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+// 📤 Submit
+function submitForm(e) {
+  e.preventDefault();
+  let signature = canvas.toDataURL();
+  console.log("Signature:", signature);
+
+  alert("Your slam book page is saved! 📖✨");
+}
+
+</script>
+
+</body>
+</html>
